@@ -4,7 +4,7 @@
 #include"room.h"
 
 Map::Map()
-    : startRoom(false, false, true, true),
+    : startRoom(false, false, true, true, 2),
         map(config::mapHeight, std::vector<Room*>(config::mapWidth, nullptr))
 {
     roomData.reserve(config::mapWidth * config::mapHeight);
@@ -148,7 +148,7 @@ Room Map::generateRoom()
         north = (( rand() % 100 ) >= 20 );
         }
 
-    Room room(north,south,east,west);
+    Room room(north,south,east,west,10);
     room.randColor();
     return room;
 }

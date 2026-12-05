@@ -4,8 +4,9 @@
 #include"room.h"
 #include"raylib.h"
 
-Room::Room( bool north, bool south, bool east, bool west )
+Room::Room( bool north, bool south, bool east, bool west, int numberEnemy )
 {
+enemies.reserve(numberEnemy);
 exitNorth = north;
 exitSouth = south;
 exitEast = east;

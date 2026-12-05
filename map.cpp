@@ -155,8 +155,6 @@ Room Map::generateRoom()
 
 void Map::changeRoom(char a)
 {
-    int y = currentRoomY;
-    int x = currentRoomX; 
     switch (a)
         {
         case 'n':

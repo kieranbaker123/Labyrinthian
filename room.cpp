@@ -3,10 +3,11 @@
 #include"config.h"
 #include"room.h"
 #include"raylib.h"
+#include<cmath>
+#include<cstdlib>
 
 Room::Room( bool north, bool south, bool east, bool west, int numberEnemy )
 {
-enemies.reserve(numberEnemy);
 exitNorth = north;
 exitSouth = south;
 exitEast = east;
@@ -98,8 +99,8 @@ return exitWest;
 
 void Room::randColor()
 {
-    unsigned char a = rand() % 155 + 60;
-    color = { a, a, a, 255 };
+    unsigned char a = rand() % 155;
+    color = { (unsigned char)(a + rand() % 61), (unsigned char)(a + rand() % 61), (unsigned char)(a + rand() % 61), 255 };
 }
 
 Color Room::getColor()

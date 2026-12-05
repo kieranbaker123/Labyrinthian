@@ -8,31 +8,33 @@
 #include "room.h"
 #include "sprites.h"
 #include "enemy.h"
+#include "clubTroll.h"
 #include <vector>
 #include <string>
-#include<iostream>
-#include<ctime>
-#include<cstdlib>
+#include <iostream>
+#include <ctime>
+#include <cstdlib>
+#include <memory>
 
 int main()
 {
     InitWindow(config::screenWidth, config::screenHeight, "Game" );
-    bool enemyAttack;
     LoadSprites();
+    bool enemyAttack;
     int i,j;
+    char a;
     Map map;
     srand(time(NULL));
     Player player1;
     SetMousePosition( config::screenWidth / 2, config::screenHeight / 2 );
     std::vector<Projectile> projectiles;
     projectiles.reserve(1000);
-    std::vector<Enemy> enemies;
+    std::vector<std::unique_ptr<Enemy>> enemies;
     enemies.reserve(100);
     SetTargetFPS(config::FPS);
-    char a;
-    enemies.push_back(Enemy(100,400));
-    enemies.push_back(Enemy(800,300));
-    enemies.push_back(Enemy(400,200));
+    enemies.push_back(std::make_unique<ClubTroll>(100,400));
+    enemies.push_back(std::make_unique<ClubTroll>(800,300));
+    enemies.push_back(std::make_unique<ClubTroll>(400,200)); 
 
     while (!WindowShouldClose())
     {
@@ -69,29 +71,33 @@ int main()
         
         for ( i = 0; i < enemies.size(); i++ )
         {
-            if ( enemies[i].shouldAttack(player1.xPos(),player1.yPos()) == 1 )
+        Enemy& e = *enemies[i];
+
+            if ( e.shouldAttack(player1.xPos(),player1.yPos()) == 1 )
             {
-                enemies[i].attack();
+                e.attack();
             }
-            enemies[i].move(player1.xPos(),player1.yPos());
+            e.move(player1.xPos(),player1.yPos());
             for ( j = 0; j < projectiles.size(); j++ )
             {
-                if ( CheckCollisionCircles( enemies[i].getPos(), 24, projectiles[j].getPos(), config::arrowWid) )
+                if ( CheckCollisionCircles( e.getPos(), 24, projectiles[j].getPos(), config::arrowWid) )
                 {
-                    enemies[i].takeDamage(projectiles[j].doDamage());
+                    e.takeDamage(projectiles[j].doDamage());
                     projectiles.erase(projectiles.begin() + j);
                     j--;
                 }
             }            
-            if ( enemies[i].continueAttack() )
+            if ( e.continueAttack() )
             {
-                player1.isHit(enemies[i].getPos(),enemies[i].getAttackRange());
+                player1.isHit(e.getPos(),e.getAttackRange());
             }
-            if ( !enemies[i].isAlive() )
+            if ( !e.isAlive() )
             {
                 enemies.erase(enemies.begin() + i);
+                i--;
+                continue;
             }
-            enemies[i].draw();
+            e.draw();
         }
 
         map.getCurrentRoom()->drawRoom();
